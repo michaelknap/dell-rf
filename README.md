@@ -105,6 +105,8 @@ sudo dell-rf pair keyboard
 Turn the device off, hold a button or key, and turn it on. Release the button or
 key when the device appears. Check the device shown, then type `pair` to confirm.
 Discovery, confirmation and pairing completion each have a 30-second timeout.
+If pairing times out, try putting the device into pairing mode and waiting
+5 to 7 seconds before running the pairing command again.
 Unpair an already paired device first.
 
 After pairing or unpairing, check the result:
