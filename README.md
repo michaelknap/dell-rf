@@ -66,13 +66,13 @@ Keep another input device available when unpairing your mouse or keyboard.
 ### List paired devices
 
 ```sh
-sudo dell-rf slots
+dell-rf slots
 ```
 
 ### Check battery levels
 
 ```sh
-sudo dell-rf battery
+dell-rf battery
 ```
 
 It reports values from 0 to 100 as percentages, `unavailable` for any other
@@ -83,7 +83,7 @@ value, and `unsupported` when the slot does not advertise battery reporting.
 Use the slot number shown by `slots`. For example, to remove slot 1:
 
 ```sh
-sudo dell-rf unpair 1
+dell-rf unpair 1
 ```
 
 Check the device shown, then type `unpair 1` to confirm.
@@ -93,13 +93,13 @@ Check the device shown, then type `unpair 1` to confirm.
 For a mouse:
 
 ```sh
-sudo dell-rf pair mouse
+dell-rf pair mouse
 ```
 
 For a keyboard:
 
 ```sh
-sudo dell-rf pair keyboard
+dell-rf pair keyboard
 ```
 
 Turn the device off, hold a button or key, and turn it on. Release the button or
@@ -112,12 +112,12 @@ Unpair an already paired device first.
 After pairing or unpairing, check the result:
 
 ```sh
-sudo dell-rf slots
+dell-rf slots
 ```
 
 If several receivers are connected, the command lists their compatible paths.
-Add the path to select one, for example `sudo dell-rf slots /dev/hidraw2` or
-`sudo dell-rf battery /dev/hidraw2`.
+Add the path to select one, for example `dell-rf slots /dev/hidraw2` or
+`dell-rf battery /dev/hidraw2`.
 If an outcome is unverified, check `slots` before making another change.
 
 For all commands:
@@ -142,6 +142,8 @@ make
 sudo make install
 sudo udevadm control --reload-rules
 ```
+
+Reconnect the receiver, then run `dell-rf slots` as your normal user.
 
 ---
 
