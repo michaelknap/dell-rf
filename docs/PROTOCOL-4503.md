@@ -53,6 +53,11 @@ zeros at 30-31. When the receiver is empty, offsets 2-31 are all zero.
 Count replies store the count at offset 2. Receiver information stores four
 unassigned bytes at 2-5 and the receiver name at 6-29.
 
+The `2514` fills an empty slot differently: offset 3 is `ff`, offset 4 is `0e`
+rather than `ff`, and offsets 30-31 are `ff ff` rather than zero. An emptiness
+test keyed on offset 3, or on the kind byte not being `01`/`02`, works on both;
+one keyed on the zero tail at offsets 30-31 does not.
+
 An empty `301c` slot echoes its slot number. After removal, bytes 8-29 can
 retain old model data while bytes 3-7 and 30-31 are zero.
 

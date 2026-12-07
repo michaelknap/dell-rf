@@ -4,7 +4,8 @@
 #include <linux/input.h>
 #include <string.h>
 
-/* Management-interface descriptor observed on 413c:4503 releases 0240/0244. */
+/* Management-interface descriptor observed on 413c:4503 releases 0240/0244 and
+ * on 413c:2514 (bcdDevice 0228), where the 47 bytes are identical. */
 static const uint8_t management_descriptor[] = {
     0x06, 0x00, 0xff, 0x09, 0x00, 0xa1, 0x01, 0x85, 0x01, 0x09, 0x00, 0x15,
     0x00, 0x26, 0xff, 0x00, 0x75, 0x08, 0x95, 0x1f, 0x82, 0x02, 0x01, 0xc0,
@@ -140,6 +141,13 @@ int drf_decode_slot(uint16_t pid, const uint8_t *report, size_t length,
     }
     if (filled_with(report + 3, 27, 0xff) && report[30] == 0 &&
         report[31] == 0) {
+        *out = decoded;
+        return 0;
+    }
+    /* The 2514 marks an empty slot with ff at offset 3, 0e at offset 4 and ff
+     * through the end of the record. */
+    if (pid == DELL_PID_UNIVERSAL_2514 && report[3] == 0xff &&
+        report[4] == 0x0e && filled_with(report + 5, 27, 0xff)) {
         *out = decoded;
         return 0;
     }
@@ -332,7 +340,11 @@ int drf_query_device_matches(const struct drf_device *device,
         device->vid != DELL_VID || device->interface_number != 2)
         return 0;
 
-    if (device->pid == DELL_PID_UNIVERSAL_4503)
+    /* 2514 carries the same 47-byte management descriptor as 4503, and its
+     * discovery/completion acknowledgements follow the 4503 shapes rather than
+     * the 301c ones, so it needs no separate extension block below. */
+    if (device->pid == DELL_PID_UNIVERSAL_4503 ||
+        device->pid == DELL_PID_UNIVERSAL_2514)
         return length == sizeof(management_descriptor) &&
                memcmp(descriptor, management_descriptor, length) == 0;
 
