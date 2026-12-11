@@ -13,7 +13,8 @@ ifneq ($(filter x86_64% i386% i486% i586% i686%,$(TARGET_MACHINE)),)
 DRF_CFLAGS += -fcf-protection=full
 endif
 ifeq ($(findstring _FORTIFY_SOURCE,$(CPPFLAGS) $(CFLAGS)),)
-DRF_CPPFLAGS += -D_FORTIFY_SOURCE=3
+# Ubuntu GCC predefines level 2 for optimised builds.
+DRF_CPPFLAGS += -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=3
 endif
 LDFLAGS ?=
 DRF_LDFLAGS = -Wl,-z,relro,-z,now,-z,noexecstack -pie
