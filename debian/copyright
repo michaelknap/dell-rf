@@ -4,7 +4,7 @@ Upstream-Contact: Michael Knap <ping@mknap.com>
 Source: https://github.com/michaelknap/dell-rf
 
 Files: *
-Copyright: 2026 Michael Knap
+Copyright: 2026 dell-rf contributors
 License: MIT
  Permission is hereby granted, free of charge, to any person obtaining a copy
  of this software and associated documentation files (the "Software"), to deal
