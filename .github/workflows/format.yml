@@ -1,0 +1,24 @@
+name: Format
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  format:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install formatters
+        run: |
+          python3 -m venv "$RUNNER_TEMP/format-tools"
+          "$RUNNER_TEMP/format-tools/bin/pip" install --only-binary=:all: clang-format==23.1.5 black==26.10.1
+          echo "$RUNNER_TEMP/format-tools/bin" >> "$GITHUB_PATH"
+      - run: make format-check
