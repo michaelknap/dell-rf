@@ -1,3 +1,11 @@
+dell-rf (1.3.0-1) unstable; urgency=medium
+
+  * Add support for the Dell Universal Receiver 413c:2514, including empty
+    slot detection and unprivileged access to its management interface.
+  * Document how to retry pairing after a timeout.
+
+ -- Michael Knap <ping@mknap.com>  Fri, 11 Dec 2026 13:03:21 +0000
+
 dell-rf (1.2.0-1) unstable; urgency=medium
 
   * Add support for the Dell Universal Receiver 413c:301c.
