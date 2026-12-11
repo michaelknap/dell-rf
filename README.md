@@ -25,6 +25,7 @@ Other peripherals and receiver revisions may work.
 | Dell Universal Receiver | `413c:4503` | `0240` |
 | Dell Universal Receiver | `413c:4503` | `0244` |
 | Dell Universal Receiver | `413c:301c` | `0244` <sup>[#5](https://github.com/michaelknap/dell-rf/pull/5)</sup> |
+| Dell Universal Receiver | `413c:2514` | `0228` <sup>[#7](https://github.com/michaelknap/dell-rf/issues/7)</sup> |
 
 ### Peripherals
 

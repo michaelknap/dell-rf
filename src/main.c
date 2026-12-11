@@ -135,12 +135,12 @@ static int cmd_info(const char *path) {
     }
 
     int queryable = drf_query_device_matches(&d, descriptor, length);
+    const struct drf_receiver_model *model =
+        drf_find_receiver_model(d.vid, d.pid);
     printf("Path:       %s\n", path);
     printf("USB/HID:    %04x:%04x\n", d.vid, d.pid);
     printf("Queryable:  %s\n", queryable ? "yes" : "no");
-    printf("Family:     %s\n", drf_is_supported_id(d.vid, d.pid)
-                                   ? drf_product_label(d.pid)
-                                   : "Unknown HID");
+    printf("Family:     %s\n", model ? model->label : "Unknown HID");
     printf("Bus type:   %u\n", d.bus);
     printf("Name:       ");
     print_terminal_string(d.name[0] ? d.name : "(unknown)");
@@ -259,12 +259,17 @@ static int receiver_error(const char *command, const char *path, int r) {
                     strerror(-list_error));
         break;
     }
-    case EOPNOTSUPP:
+    case EOPNOTSUPP: {
+        size_t count;
+        const struct drf_receiver_model *models = drf_receiver_models(&count);
         fprintf(stderr, "Receiver identity or management descriptor does "
                         "not match.\n"
-                        "Expected USB 413c:4503 or 413c:301c on interface 2 "
-                        "with a matching descriptor.\n");
+                        "Expected USB management interfaces:\n");
+        for (size_t i = 0; i < count; i++)
+            fprintf(stderr, "  %04x:%04x interface %u\n", models[i].vid,
+                    models[i].pid, DRF_MANAGEMENT_INTERFACE);
         break;
+    }
     case EACCES:
         fprintf(stderr,
                 "%s: permission denied; install the included udev rule or "

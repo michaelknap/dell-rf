@@ -1,12 +1,14 @@
 # Receiver protocol
 
 The original USB captures used Dell Peripheral Manager and a `413c:4503`
-receiver. Both receivers use HID interface 2. Each USB product ID has its own
-expected report descriptor. USB release does not restrict access.
+receiver. All three receivers use HID interface 2. The `4503` and `2514` share
+a 47-byte report descriptor. The `301c` appends a 26-byte extension. USB release
+does not restrict access.
 
 Slot queries, pairing and removal were tested on `4503` releases `0240` and
 `0244` and on `301c` release `0244`. Battery readings were tested on release
-`0244` of both receivers.
+`0244` of both receivers. On `2514` release `0228`, a contributor verified
+slot queries, pairing, removal and battery readings using hidapi on macOS.
 
 ## Transport and commands
 
@@ -52,6 +54,10 @@ On the `4503`, an empty record echoes the slot, has `ff` at offsets 3-29, and
 zeros at 30-31. When the receiver is empty, offsets 2-31 are all zero.
 Count replies store the count at offset 2. Receiver information stores four
 unassigned bytes at 2-5 and the receiver name at 6-29.
+
+On `2514` release `0228`, empty slots in a partially populated receiver echoed
+the requested slot at offset 2. Offset 3 was `ff`, offset 4 was `0e`, and
+offsets 5-31 were all `ff`.
 
 An empty `301c` slot echoes its slot number. After removal, bytes 8-29 can
 retain old model data while bytes 3-7 and 30-31 are zero.
