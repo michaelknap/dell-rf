@@ -9,6 +9,7 @@
 #define DELL_PID_UNIVERSAL_2514 0x2514
 #define DELL_PID_UNIVERSAL_301C 0x301c
 #define DELL_PID_UNIVERSAL_4503 0x4503
+#define DRF_MANAGEMENT_INTERFACE 2u
 #define DELL_RF_MAX_DESC 4096
 
 struct drf_device {
@@ -22,6 +23,18 @@ struct drf_device {
     int usb_release;
     int descriptor_size;
 };
+
+struct drf_receiver_model {
+    uint16_t vid;
+    uint16_t pid;
+    const char *label;
+};
+
+/* The returned table has static storage. count is optional. */
+const struct drf_receiver_model *drf_receiver_models(size_t *count);
+
+const struct drf_receiver_model *drf_find_receiver_model(uint16_t vid,
+                                                         uint16_t pid);
 
 int drf_is_supported_id(uint16_t vid, uint16_t pid);
 

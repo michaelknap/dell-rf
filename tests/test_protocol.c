@@ -1,4 +1,5 @@
 #include "dell_rf_protocol.h"
+#include "fixtures/2514_queries.h"
 #include "fixtures/301c_queries.h"
 #include "fixtures/4503_queries.h"
 
@@ -161,6 +162,33 @@ static void test_invalid_reports(void) {
     assert(drf_decode_receiver(report, sizeof(report), &metadata) == -EBADMSG);
 }
 
+static void test_2514_slots(void) {
+    struct drf_slot slot;
+    assert(drf_decode_slot(DELL_PID_UNIVERSAL_2514, fixture_2514_keyboard_slot,
+                           DRF_REPORT_SIZE, 1, &slot) == 0);
+    assert(slot.number == 1 && slot.kind == DRF_SLOT_KEYBOARD);
+    assert(strcmp(slot.model, "KB7221W") == 0);
+
+    assert(drf_decode_slot(DELL_PID_UNIVERSAL_2514, fixture_2514_mouse_slot,
+                           DRF_REPORT_SIZE, 2, &slot) == 0);
+    assert(slot.number == 2 && slot.kind == DRF_SLOT_MOUSE);
+    assert(strcmp(slot.model, "MS5320W") == 0);
+
+    assert(drf_decode_slot(DELL_PID_UNIVERSAL_2514, fixture_2514_empty_slot,
+                           DRF_REPORT_SIZE, 3, &slot) == 0);
+    assert(slot.number == 3 && slot.kind == DRF_SLOT_EMPTY);
+    assert(drf_decode_slot(DELL_PID_UNIVERSAL_2514, fixture_2514_empty_slot,
+                           DRF_REPORT_SIZE, 4, &slot) == -EBADMSG);
+    assert(drf_decode_slot(DELL_PID_UNIVERSAL_4503, fixture_2514_empty_slot,
+                           DRF_REPORT_SIZE, 3, &slot) == -EBADMSG);
+
+    uint8_t malformed[DRF_REPORT_SIZE];
+    memcpy(malformed, fixture_2514_empty_slot, sizeof(malformed));
+    malformed[31] = 0;
+    assert(drf_decode_slot(DELL_PID_UNIVERSAL_2514, malformed,
+                           sizeof(malformed), 3, &slot) == -EBADMSG);
+}
+
 static void test_301c_slots(void) {
     struct drf_slot slot;
     assert(drf_decode_slot(DELL_PID_UNIVERSAL_301C, fixture_301c_occupied_slot,
@@ -214,6 +242,13 @@ static void test_fingerprint(void) {
                                 .usb_release = 0x0244};
     assert(
         drf_query_device_matches(&device, fixture_management_descriptor, 47));
+
+    device.pid = DELL_PID_UNIVERSAL_2514;
+    assert(drf_query_device_matches(&device, fixture_management_descriptor,
+                                    sizeof(fixture_management_descriptor)));
+    assert(
+        !drf_query_device_matches(&device, fixture_301c_management_descriptor,
+                                  sizeof(fixture_301c_management_descriptor)));
 
     device.pid = DELL_PID_UNIVERSAL_301C;
     assert(
@@ -430,6 +465,7 @@ int main(void) {
     test_fixture_queries();
     test_battery_codec();
     test_invalid_reports();
+    test_2514_slots();
     test_301c_slots();
     test_fingerprint();
     test_snapshot();

@@ -337,12 +337,10 @@ int drf_query_device_matches(const struct drf_device *device,
         0x00, 0x75, 0x08, 0x95, 0x1f, 0xb1, 0x02, 0xc0};
 
     if (!device || !descriptor || device->bus != BUS_USB ||
-        device->vid != DELL_VID || device->interface_number != 2)
+        device->vid != DELL_VID ||
+        device->interface_number != DRF_MANAGEMENT_INTERFACE)
         return 0;
 
-    /* 2514 carries the same 47-byte management descriptor as 4503, and its
-     * discovery/completion acknowledgements follow the 4503 shapes rather than
-     * the 301c ones, so it needs no separate extension block below. */
     if (device->pid == DELL_PID_UNIVERSAL_4503 ||
         device->pid == DELL_PID_UNIVERSAL_2514)
         return length == sizeof(management_descriptor) &&

@@ -12,23 +12,36 @@
 #include <sys/sysmacros.h>
 #include <unistd.h>
 
+static const struct drf_receiver_model models[] = {
+    {DELL_VID, DELL_PID_UNIVERSAL_4503, "Dell Universal Receiver (4503)"},
+    {DELL_VID, DELL_PID_UNIVERSAL_301C, "Dell Universal Receiver (301c)"},
+    {DELL_VID, DELL_PID_UNIVERSAL_2514, "Dell Universal Receiver (2514)"},
+};
+
+const struct drf_receiver_model *drf_receiver_models(size_t *count) {
+    if (count)
+        *count = sizeof(models) / sizeof(models[0]);
+    return models;
+}
+
+const struct drf_receiver_model *drf_find_receiver_model(uint16_t vid,
+                                                         uint16_t pid) {
+    for (size_t i = 0; i < sizeof(models) / sizeof(models[0]); i++) {
+        if (vid == models[i].vid && pid == models[i].pid)
+            return &models[i];
+    }
+
+    return NULL;
+}
+
 int drf_is_supported_id(uint16_t vid, uint16_t pid) {
-    return vid == DELL_VID &&
-           (pid == DELL_PID_UNIVERSAL_4503 || pid == DELL_PID_UNIVERSAL_301C ||
-            pid == DELL_PID_UNIVERSAL_2514);
+    return drf_find_receiver_model(vid, pid) != NULL;
 }
 
 const char *drf_product_label(uint16_t pid) {
-    switch (pid) {
-    case DELL_PID_UNIVERSAL_2514:
-        return "Dell Universal Receiver (2514)";
-    case DELL_PID_UNIVERSAL_4503:
-        return "Dell Universal Receiver (4503)";
-    case DELL_PID_UNIVERSAL_301C:
-        return "Dell Universal Receiver (301c)";
-    default:
-        return "Unknown HID";
-    }
+    const struct drf_receiver_model *model =
+        drf_find_receiver_model(DELL_VID, pid);
+    return model ? model->label : "Unknown HID";
 }
 
 static void copy_ioctl_string(int fd, unsigned long req, char *dst,

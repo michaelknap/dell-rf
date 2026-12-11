@@ -48,8 +48,8 @@ build/dell-rf: $(OBJ)
 	$(CC) $(CFLAGS) $(DRF_CFLAGS) $(OBJ) $(LDFLAGS) $(DRF_LDFLAGS) \
 		-o $@
 
-build/test_protocol: tests/test_protocol.c tests/fixtures/301c_queries.h \
-                    tests/fixtures/4503_queries.h \
+build/test_protocol: tests/test_protocol.c tests/fixtures/2514_queries.h \
+                    tests/fixtures/301c_queries.h tests/fixtures/4503_queries.h \
                     build/test/protocol.o include/dell_rf_protocol.h | build
 	$(CC) $(CPPFLAGS) $(DRF_CPPFLAGS) $(TEST_CFLAGS) \
 		tests/test_protocol.c build/test/protocol.o $(TEST_LDFLAGS) -o $@
@@ -93,8 +93,12 @@ build/test_receiver: tests/test_receiver.c tests/fixtures/301c_queries.h \
 		-Wl,--wrap=clock_gettime,--wrap=drf_unpair,--wrap=drf_pair \
 		-Wl,--wrap=drf_read_snapshot -o $@
 
-check: build/dell-rf build/test_protocol build/test_receiver \
-       build/test_actions build/test_pair build/dell-rf-cli-test
+build/list_receiver_interfaces: tests/list_receiver_interfaces.c \
+                                build/test/device.o | build
+	$(CC) $(CPPFLAGS) $(DRF_CPPFLAGS) $(TEST_CFLAGS) $^ $(TEST_LDFLAGS) -o $@
+
+check: build/dell-rf build/test_protocol build/test_receiver build/test_actions \
+       build/test_pair build/dell-rf-cli-test build/list_receiver_interfaces
 	./build/test_protocol
 	./build/test_receiver
 	./build/test_actions
