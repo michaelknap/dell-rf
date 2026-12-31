@@ -219,8 +219,9 @@ static int find_candidate(const struct drf_action_io *io,
             r = pair_exchange(io, DRF_PAIR_DISCOVERY_STATUS, NULL, response,
                               &length);
             if (!r)
-                r = drf_decode_pair_ack(DRF_PAIR_DISCOVERY_STATUS, response,
-                                        length);
+                r = drf_decode_pair_ack_for_pid(DRF_PAIR_DISCOVERY_STATUS,
+                                                io->receiver_pid, response,
+                                                length);
             if (r)
                 return r;
 

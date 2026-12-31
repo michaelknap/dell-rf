@@ -1,3 +1,10 @@
+dell-rf (1.3.1-1) unstable; urgency=medium
+
+  * Fix pairing when a 413c:4503 receiver returns 01 at offset 4 during
+    discovery.
+
+ -- Michael Knap <ping@mknap.com>  Thu, 31 Dec 2026 03:49:24 +0000
+
 dell-rf (1.3.0-1) unstable; urgency=medium
 
   * Add support for the Dell Universal Receiver 413c:2514, including empty
