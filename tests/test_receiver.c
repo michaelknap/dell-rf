@@ -37,6 +37,7 @@ static struct {
     unsigned int input_reads;
     unsigned int input_polls;
     unsigned int unrelated_reports;
+    const uint8_t *discovery_ack;
     const uint8_t *completion_report;
     uint64_t selected_at;
     uint64_t status_times[2];
@@ -75,6 +76,7 @@ static void reset(void) {
                                       .interface_number = 2,
                                       .usb_release = 0x0244};
     mock.state = &fixture_states[0];
+    mock.discovery_ack = fixture_discovery_zero.response;
     mock.device_count = 1;
 }
 
@@ -170,7 +172,7 @@ int __wrap_ioctl(int fd, unsigned long operation, ...) {
         } else if (report[1] == DRF_PAIR_DISCOVERY_STATUS) {
             assert(mock.action == DRF_ACTION_PAIR);
             expected = fixture_discovery_zero.request;
-            mock.reply = fixture_discovery_zero.response;
+            mock.reply = mock.discovery_ack;
         } else if (report[1] == DRF_PAIR_SELECT) {
             assert(mock.action == DRF_ACTION_PAIR);
 
@@ -630,6 +632,40 @@ static int confirm(void *context, enum drf_action action,
     return 0;
 }
 
+static void test_discovery_ack_by_pid(void) {
+    const struct {
+        uint16_t pid;
+        uint16_t release;
+        int expected;
+    } cases[] = {
+        {DELL_PID_UNIVERSAL_4503, 0x0240, 0},
+        {DELL_PID_UNIVERSAL_301C, 0x0244, -EBADMSG},
+        {DELL_PID_UNIVERSAL_2514, 0x0228, -EBADMSG},
+    };
+    struct drf_action_callbacks callbacks = {.confirm = confirm};
+    struct drf_action_result result;
+
+    for (size_t i = 0; i < sizeof(cases) / sizeof(cases[0]); i++) {
+        reset();
+        mock.device.pid = cases[i].pid;
+        mock.device.usb_release = cases[i].release;
+        mock.action = DRF_ACTION_PAIR;
+        mock.kind = DRF_SLOT_KEYBOARD;
+        mock.state = &fixture_states[3];
+        mock.after = &fixture_states[4];
+        mock.discovery_ack = fixture_discovery_0240.response;
+        assert(drf_receiver_pair("/dev/hidraw2", mock.kind, 30000, &callbacks,
+                                 &result) == cases[i].expected);
+        if (cases[i].expected == 0) {
+            assert(result.verified && mock.confirmations == 1);
+            assert(mock.mutations == 1);
+        } else {
+            assert(mock.last_command == DRF_PAIR_DISCOVERY_STATUS);
+            assert(mock.confirmations == 0 && mock.mutations == 0);
+        }
+    }
+}
+
 static void test_native_actions_and_guards(void) {
     struct drf_action_callbacks callbacks = {.confirm = confirm};
     struct drf_action_result result;
@@ -747,6 +783,7 @@ int main(void) {
     test_selection();
     test_receiver_listing();
     test_guard_and_transport();
+    test_discovery_ack_by_pid();
     test_native_actions_and_guards();
 
     puts("receiver: selection, refusal before writes, locking, short "

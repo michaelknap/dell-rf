@@ -262,6 +262,11 @@ int drf_decode_pair_ack_for_pid(enum drf_pair_command command, uint16_t pid,
                    ? 0
                    : -EBADMSG;
 
+    if (command == DRF_PAIR_DISCOVERY_STATUS &&
+        pid == DELL_PID_UNIVERSAL_4503 && report[2] == 0 && report[3] == 0 &&
+        report[4] == 1 && filled_with(report + 5, 27, 0))
+        return 0;
+
     if (!filled_with(report + 3, 29, 0))
         return -EBADMSG;
 

@@ -35,6 +35,7 @@ static void test_action_codec(void) {
         {DRF_PAIR_BEGIN, &fixture_pair_begin},
         {DRF_PAIR_DISCOVERY_STATUS, &fixture_discovery_zero},
         {DRF_PAIR_DISCOVERY_STATUS, &fixture_discovery_one},
+        {DRF_PAIR_DISCOVERY_STATUS, &fixture_discovery_0240},
         {DRF_PAIR_SELECT, &fixture_select_mouse},
         {DRF_PAIR_SELECT, &fixture_select_keyboard},
         {DRF_PAIR_STATUS, &fixture_pair_pending},
@@ -148,6 +149,17 @@ static void test_action_codec(void) {
 
     report[3] = 7;
     assert(drf_decode_pair_status(report, 32, &device) == -EBADMSG);
+
+    for (size_t i = 2; i < sizeof(report); i++) {
+        memcpy(report, fixture_discovery_0240.response, sizeof(report));
+        report[i]++;
+        assert(drf_decode_pair_ack(DRF_PAIR_DISCOVERY_STATUS, report,
+                                   sizeof(report)) == -EBADMSG);
+    }
+
+    memcpy(report, fixture_discovery_0240.response, sizeof(report));
+    report[1] = DRF_PAIR_SELECT;
+    assert(drf_decode_pair_ack(DRF_PAIR_SELECT, report, 32) == -EBADMSG);
 
     memcpy(report, fixture_select_keyboard.response, 32);
     report[2] = 2;

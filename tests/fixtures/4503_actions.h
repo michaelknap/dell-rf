@@ -90,6 +90,11 @@ static const struct fixture_action_exchange fixture_discovery_one = {
         },
 };
 
+static const struct fixture_action_exchange fixture_discovery_0240 = {
+    .request = {0x08, 0x08},
+    .response = {0x08, 0x08, 0x00, 0x00, 0x01},
+};
+
 static const struct fixture_action_exchange fixture_select_mouse = {
     .request =
         {
